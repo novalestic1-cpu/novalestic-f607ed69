@@ -19,7 +19,7 @@ $$;
 create or replace function public.grant_owner_admin()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if lower(new.email) = 'arslankalri@gmail.com' then
+  if lower(new.email) in ('arslankalri@gmail.com', 'novalestic1@gmail.com') then
     insert into public.user_roles (user_id, role) values (new.id, 'admin') on conflict do nothing;
   end if;
   return new;
@@ -30,5 +30,5 @@ create trigger on_auth_user_created_grant_admin
 after insert on auth.users for each row execute function public.grant_owner_admin();
 
 insert into public.user_roles (user_id, role)
-select id, 'admin' from auth.users where lower(email) = 'arslankalri@gmail.com'
+select id, 'admin' from auth.users where lower(email) in ('arslankalri@gmail.com', 'novalestic1@gmail.com')
 on conflict do nothing;

@@ -5,7 +5,7 @@ This repository contains the public Novalestic jewellery storefront and its admi
 ## Current state
 
 - The public storefront covers the home page, catalogue and category views, product detail, local cart, saved pieces, contact page and policy pages.
-- Products and shop contact details live in Lovable Cloud (`products`, single-row `site_settings`) and are managed from `/admin`; the storefront reads them through `src/novalestic/data/publishedProducts.ts`. Photos are stored in a private bucket and served through long-lived signed URLs because public buckets are blocked on this project.
+- Products and shop contact details live in Supabase (`products`, single-row `site_settings`) and are managed from `/admin`; the storefront reads them through `src/novalestic/data/publishedProducts.ts`. Photos are stored in a private bucket and served through long-lived signed URLs because public buckets are blocked on this project.
 - `/admin` is client-only and signs in with Google. Access is granted only through the `admin` role in `user_roles`, checked server-side; the signup trigger grants it to the owner's email address.
 - Guests are identified by a random browser-held UUID with no auth account. Guest cart, saved pieces and visitor activity are written through the `guest_save` / `guest_load` functions and read back only by admins, and the Analytics tab in the admin panel summarises views, saves, cart additions and WhatsApp enquiries.
 - The necklace try-on opens with the selected product's own image, uses automatic tracking only when that image has a transparent background, and keeps manual size and placement controls available.
@@ -27,4 +27,4 @@ bun run lint
 bun run build
 ```
 
-Changes committed to the GitHub branch connected to Lovable can sync to the project editor. This change does not publish the production site.
+This change does not publish the production site. Deploys are built from GitHub and hosted on Cloudflare; environment variables are listed in `.env.example`.

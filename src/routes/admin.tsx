@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { NovalesticLogo } from "@/novalestic/components/NovalesticLogo";
 import { AdminDashboard } from "@/novalestic/admin/AdminDashboard";
 import { Toaster } from "@/components/ui/sonner";
@@ -53,11 +52,17 @@ function AdminPage() {
 
   const signIn = async () => {
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/admin`,
-      extraParams: { prompt: "select_account" },
+    // Native Supabase Google OAuth against the owner's own Supabase project.
+    // Requires the Google provider to be enabled on that project (Auth → Providers)
+    // with a Google Cloud OAuth Client ID/Secret, and /admin in its redirect URLs.
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/admin`,
+        queryParams: { prompt: "select_account" },
+      },
     });
-    if (result.error) setError("Google sign-in didn't complete. Please try again.");
+    if (error) setError("Google sign-in didn't complete. Please try again.");
   };
 
   const signOut = async () => {
