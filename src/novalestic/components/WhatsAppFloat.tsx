@@ -10,7 +10,9 @@ import { useShop } from "../context/ShopContext";
  */
 export const WhatsAppFloat: React.FC = () => {
   const { settings } = useShop();
-  const whatsappUrl = `https://wa.me/${settings.whatsapp_number}`;
+  const whatsappUrl = `https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(
+    "Hi Novalestic! I'd like to ask about your jewellery.",
+  )}`;
 
   return (
     <a

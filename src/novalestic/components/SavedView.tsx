@@ -3,11 +3,11 @@ import { useShop } from "../context/ShopContext";
 import { ProductCard } from "./ProductCard";
 
 export const SavedView: React.FC = () => {
-  const { products, wishlist, guest, setGuestDialogOpen, logoutGuest, navigateTo, settings } = useShop();
+  const { products, wishlist, guest, setGuestDialogOpen, logoutGuest, navigateTo, settings, formatPrice } = useShop();
   const saved = products.filter((p) => wishlist.includes(p.id));
   const message = [
     "Hello NOVALESTIC JEWELLERS, I'd like to ask about my saved pieces:",
-    ...saved.map((p) => `• ${p.title}`),
+    ...saved.map((p) => `• ${p.title} — ${formatPrice(p.pricePKR)}`),
   ].join("\n");
 
   return (

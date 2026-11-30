@@ -10,10 +10,15 @@ import necklaces from "@/assets/cat-necklaces.jpg";
 import bangles from "@/assets/cat-bangles.jpg";
 
 const CATEGORIES = [
-  { view: "rings", label: "Rings", img: rings },
-  { view: "earrings", label: "Earrings", img: earrings },
-  { view: "necklaces", label: "Necklaces", img: necklaces },
-  { view: "bangles-bracelets", label: "Bangles & Bracelets", img: bangles },
+  { view: "rings", label: "Rings", img: rings, category: "rings" as const },
+  { view: "earrings", label: "Earrings", img: earrings, category: "earrings" as const },
+  { view: "necklaces", label: "Necklaces", img: necklaces, category: "necklaces" as const },
+  {
+    view: "bangles-bracelets",
+    label: "Bangles & Bracelets",
+    img: bangles,
+    category: "bangles-bracelets" as const,
+  },
 ];
 
 export const HomeView: React.FC = () => {
@@ -21,6 +26,8 @@ export const HomeView: React.FC = () => {
   const featured = products.filter((p) => p.featured);
   const highlight = (featured.length ? featured : products).slice(0, 4);
   const newest = products.filter((p) => !highlight.includes(p)).slice(0, 4);
+  const productCountByCategory = (category: string) =>
+    products.filter((p) => p.category === category).length;
 
   return (
     <main className="w-full bg-background">
@@ -70,6 +77,15 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
+      {/* Trust strip — owner-confirmed facts only */}
+      <section className="shell pt-10 sm:pt-14" aria-label="Shopping with Novalestic">
+        <p className="text-center text-xs sm:text-sm font-medium tracking-wide text-muted-foreground">
+          Cash on Delivery available <span className="text-champagne mx-2" aria-hidden="true">·</span>{" "}
+          Delivery in 4–5 working days <span className="text-champagne mx-2" aria-hidden="true">·</span>{" "}
+          7-day return &amp; exchange
+        </p>
+      </section>
+
       {/* Categories */}
       <section className="shell py-20 sm:py-28">
         <div className="flex items-end justify-between gap-4 mb-10">
@@ -79,28 +95,42 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.view}
-              onClick={() => navigateTo(c.view)}
-              className="group relative overflow-hidden rounded-[1.25rem] text-left"
-            >
-              <img
-                src={c.img}
-                alt=""
-                width={800}
-                height={1008}
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.04]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 sm:p-6">
-                <span className="font-serif-luxury text-xl sm:text-2xl text-background">{c.label}</span>
-                <span className="mt-1 flex items-center gap-1 text-xs text-background/80">
-                  Explore <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                </span>
-              </div>
-            </button>
-          ))}
+          {CATEGORIES.map((c) => {
+            const comingSoon = productCountByCategory(c.category) === 0;
+            return (
+              <button
+                key={c.view}
+                onClick={() => navigateTo(c.view)}
+                className="group relative overflow-hidden rounded-[1.25rem] text-left"
+              >
+                <img
+                  src={c.img}
+                  alt=""
+                  width={800}
+                  height={1008}
+                  loading="lazy"
+                  className="aspect-[4/5] w-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.04]"
+                />
+                {comingSoon && (
+                  <span className="absolute top-3 left-3 rounded-full bg-card/90 backdrop-blur px-3 py-1 text-[10px] font-medium tracking-[0.12em] uppercase text-foreground">
+                    Coming soon
+                  </span>
+                )}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/70 to-transparent p-4 sm:p-6">
+                  <span className="font-serif-luxury text-xl sm:text-2xl text-background">{c.label}</span>
+                  <span className="mt-1 flex items-center gap-1 text-xs text-background/80">
+                    {comingSoon ? (
+                      "Coming soon"
+                    ) : (
+                      <>
+                        Explore <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                      </>
+                    )}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 

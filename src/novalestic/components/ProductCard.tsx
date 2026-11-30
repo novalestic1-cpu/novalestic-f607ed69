@@ -76,7 +76,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       <div className="pt-5 px-1 flex flex-col flex-grow">
         {product.metal && <span className="eyebrow text-[10px] mb-1.5">{product.metal}</span>}
         <button type="button" onClick={open} className="text-left rounded-sm">
-          <h3 className="font-serif-luxury text-lg text-foreground leading-snug line-clamp-1 transition-colors group-hover:text-champagne">
+          <h3 className="font-serif-luxury text-lg text-foreground leading-snug transition-colors group-hover:text-champagne">
             {product.title}
           </h3>
         </button>

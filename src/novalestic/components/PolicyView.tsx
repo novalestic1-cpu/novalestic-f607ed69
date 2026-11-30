@@ -66,8 +66,9 @@ const policies: Record<PolicyKind, PolicyContent> = {
       {
         title: "Delivery across Pakistan",
         paragraphs: [
-          "We deliver anywhere in Pakistan. The courier charge for your city, the expected dispatch and arrival time, and any tracking details are confirmed for your specific order before it is accepted, so please treat the price shown on a piece as the item price on its own.",
-          "Payment can be made by bank or mobile transfer, or cash on delivery where the courier supports your area. We confirm which option applies to you before dispatch.",
+          "We deliver anywhere in Pakistan. Delivery takes 4–5 working days.",
+          "Delivery charges are Rs. 250 for cash on delivery, or Rs. 100 if you pay in advance by bank or mobile transfer. Cash on delivery is available. Please treat the price shown on a piece as the item price on its own — the delivery charge is added to it.",
+          "The expected dispatch and arrival time, and any tracking details, are confirmed for your specific order on WhatsApp before it is accepted.",
         ],
       },
       {
@@ -95,8 +96,18 @@ const policies: Record<PolicyKind, PolicyContent> = {
         bullets: [
           "The piece must be unworn, undamaged and in its original condition and packaging.",
           "Return shipping to the shop is arranged and paid by the customer, unless the piece arrived damaged or not as described.",
-          "Once the piece reaches us and has been checked, we refund to the same bank or mobile account you paid from, or exchange it for another piece of equal value.",
-          "A different ring size is handled as an exchange where the piece allows it.",
+          "Once the piece reaches us and has been checked, we refund to the same bank or mobile account you paid from, or exchange it for another piece of equal value. If you paid cash on delivery, the refund is sent to the bank or mobile account you nominate.",
+        ],
+      },
+      {
+        title: "How to return a piece",
+        paragraphs: [
+          "Send returns to: Novalestic Jewellers, Barrier 2, Wah Cantt, Taxila, Pakistan.",
+        ],
+        bullets: [
+          "Message us on WhatsApp first, within 7 days of delivery, and tell us what you would like to return or exchange.",
+          "Send the unworn piece back in its original packaging to the address above.",
+          "Once it reaches us and has been checked, we send your refund or your exchange piece.",
         ],
       },
       {
@@ -135,7 +146,7 @@ const policies: Record<PolicyKind, PolicyContent> = {
       {
         title: "Pieces and prices",
         paragraphs: [
-          "The price shown is the listed PKR price for that piece and is confirmed by the team before an order is accepted. Pieces marked Price on enquiry do not have a published price. Photos and descriptions describe the actual piece listed; if you would like metal purity or a stone detail confirmed in writing, ask us and we will.",
+          "The price shown is the listed PKR price for that piece and is confirmed by the team before an order is accepted. Every piece listed shows its price in PKR. Photos and descriptions describe the actual piece listed; if you would like metal purity or a stone detail confirmed in writing, ask us and we will.",
         ],
       },
       {

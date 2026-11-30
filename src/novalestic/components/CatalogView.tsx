@@ -55,6 +55,25 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ category }) => {
     [category, products],
   );
 
+  // Metal filter options derive from the products actually listed in this
+  // category — never a fixed list. With no metal values in the data (the
+  // current catalogue), the filter is hidden instead of offering metals
+  // no listed piece has.
+  const metalOptions = useMemo(() => {
+    const byKey = new Map<string, string>();
+    for (const p of categoryProducts) {
+      for (const metal of [p.metal, ...(p.availableMetals ?? [])]) {
+        const label = metal?.trim();
+        if (label && !byKey.has(label.toLowerCase())) byKey.set(label.toLowerCase(), label);
+      }
+    }
+    return [...byKey.entries()];
+  }, [categoryProducts]);
+  const effectiveMetal =
+    selectedMetal !== "all" && metalOptions.some(([key]) => key === selectedMetal)
+      ? selectedMetal
+      : "all";
+
   const filteredProducts = useMemo(() => {
     let items = categoryProducts;
     const query = searchQuery.trim().toLowerCase();
@@ -66,10 +85,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ category }) => {
       );
     }
 
-    if (selectedMetal !== "all") {
+    if (effectiveMetal !== "all") {
       items = items.filter((p) =>
         [p.metal, ...(p.availableMetals ?? [])].some((metal) =>
-          metal.toLowerCase().includes(selectedMetal.toLowerCase()),
+          metal.toLowerCase().includes(effectiveMetal.toLowerCase()),
         ),
       );
     }
@@ -85,7 +104,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ category }) => {
       return [...items].sort((a, b) => b.pricePKR - a.pricePKR);
     }
     return [...items].sort((a, b) => Number(b.featured) - Number(a.featured));
-  }, [categoryProducts, selectedMetal, searchQuery, sortBy]);
+  }, [categoryProducts, effectiveMetal, searchQuery, sortBy]);
 
   const ready = productsStatus === "ready";
 
@@ -135,22 +154,28 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ category }) => {
               placeholder="Search jewellery…"
               className="w-full sm:max-w-xs rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground"
             />
-            <label htmlFor="catalog-metal-filter" className="text-xs text-muted-foreground">
-              Metal
-            </label>
-            <select
-              id="catalog-metal-filter"
-              aria-label="Filter jewellery by metal"
-              value={selectedMetal}
-              onChange={(e) => setSelectedMetal(e.target.value)}
-              className={selectClass}
-              style={{ backgroundImage: chevron }}
-            >
-              <option value="all">All Metals</option>
-              <option value="yellow">Yellow Gold</option>
-              <option value="white">White Gold</option>
-              <option value="rose">Rose Gold</option>
-            </select>
+            {metalOptions.length > 0 && (
+              <>
+                <label htmlFor="catalog-metal-filter" className="text-xs text-muted-foreground">
+                  Metal
+                </label>
+                <select
+                  id="catalog-metal-filter"
+                  aria-label="Filter jewellery by metal"
+                  value={effectiveMetal}
+                  onChange={(e) => setSelectedMetal(e.target.value)}
+                  className={selectClass}
+                  style={{ backgroundImage: chevron }}
+                >
+                  <option value="all">All Metals</option>
+                  {metalOptions.map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

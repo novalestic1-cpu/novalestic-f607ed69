@@ -1,6 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { useShop } from "../context/ShopContext";
 import { ArrowLeft, Info, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+
+// Delivery charges confirmed by the owner: Rs. 250 for cash on delivery,
+// Rs. 100 when the customer pays in advance. Delivery takes 4–5 working days.
+const DELIVERY_FEE_COD_PKR = 250;
+const DELIVERY_FEE_PREPAID_PKR = 100;
+
+type PaymentMethod = "cod" | "prepaid";
 
 
 export const CartView: React.FC = () => {
@@ -15,6 +22,11 @@ export const CartView: React.FC = () => {
     settings,
   } = useShop();
   const WHATSAPP_NUMBER = settings.whatsapp_number;
+
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const deliveryFee =
+    paymentMethod === "cod" ? DELIVERY_FEE_COD_PKR : DELIVERY_FEE_PREPAID_PKR;
+  const orderTotal = cartTotal + deliveryFee;
 
   const hasUnpricedItems = cart.some((item) => item.product.pricePKR <= 0);
   const whatsappMessage = [
@@ -33,7 +45,12 @@ export const CartView: React.FC = () => {
     hasUnpricedItems
       ? "One or more items are enquiry-priced. Please confirm each item's current price."
       : `Listed merchandise subtotal: ${formatPrice(cartTotal)}`,
-    "Please confirm availability, final pricing, delivery charges and timing, and payment options. This is an enquiry, not a confirmed order.",
+    `Payment method: ${paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid (bank/mobile transfer)"}`,
+    `Delivery charge: ${formatPrice(deliveryFee)}`,
+    hasUnpricedItems
+      ? "Total (items + delivery): to be confirmed"
+      : `Total (items + delivery): ${formatPrice(orderTotal)}`,
+    "Delivery takes 4-5 working days. Please confirm availability, final pricing and delivery timing. This is an enquiry, not a confirmed order.",
   ].join("\n");
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
 
@@ -207,14 +224,53 @@ export const CartView: React.FC = () => {
                   {hasUnpricedItems ? "To be confirmed" : formatPrice(cartTotal)}
                 </span>
               </div>
+              <fieldset>
+                <legend className="text-sm text-muted-foreground mb-2">Payment method</legend>
+                <div className="space-y-2">
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground transition-colors has-checked:border-foreground">
+                    <input
+                      type="radio"
+                      name="payment-method"
+                      value="cod"
+                      checked={paymentMethod === "cod"}
+                      onChange={() => setPaymentMethod("cod")}
+                      className="h-4 w-4 accent-current"
+                    />
+                    <span className="flex-1">Cash on Delivery</span>
+                    <span className="tabular-nums text-muted-foreground">
+                      {formatPrice(DELIVERY_FEE_COD_PKR)} delivery
+                    </span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground transition-colors has-checked:border-foreground">
+                    <input
+                      type="radio"
+                      name="payment-method"
+                      value="prepaid"
+                      checked={paymentMethod === "prepaid"}
+                      onChange={() => setPaymentMethod("prepaid")}
+                      className="h-4 w-4 accent-current"
+                    />
+                    <span className="flex-1">Prepaid (bank / mobile transfer)</span>
+                    <span className="tabular-nums text-muted-foreground">
+                      {formatPrice(DELIVERY_FEE_PREPAID_PKR)} delivery
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
               <div className="flex justify-between gap-4 text-sm text-muted-foreground">
-                <span>Delivery</span>
-                <span className="text-champagne">To be confirmed</span>
+                <span>Delivery (4–5 working days)</span>
+                <span className="text-foreground tabular-nums">{formatPrice(deliveryFee)}</span>
               </div>
               <div className="flex justify-between gap-4 pt-5 border-t border-border text-lg font-serif-luxury text-foreground">
-                <span>Total after confirmation</span>
-                <span className="tabular-nums">To be confirmed</span>
+                <span>Total</span>
+                <span className="tabular-nums">
+                  {hasUnpricedItems ? "To be confirmed" : formatPrice(orderTotal)}
+                </span>
               </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Final availability and delivery timing are confirmed with our team on WhatsApp
+                before an order is accepted.
+              </p>
               <a
                 href={whatsappUrl}
                 target="_blank"

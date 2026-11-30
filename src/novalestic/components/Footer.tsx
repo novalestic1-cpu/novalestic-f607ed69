@@ -1,7 +1,7 @@
 import React from "react";
 import { useShop } from "../context/ShopContext";
 import { NovalesticLogo } from "./NovalesticLogo";
-import { Mail, MapPin, MessageCircle } from "lucide-react";
+import { Facebook, Instagram, Mail, MapPin, MessageCircle } from "lucide-react";
 
 export const Footer: React.FC = () => {
   const { navigateTo, settings } = useShop();
@@ -66,6 +66,22 @@ export const Footer: React.FC = () => {
               >
                 <Mail className="w-4 h-4" aria-hidden="true" /> {settings.email}
               </a>
+              <a
+                href="https://instagram.com/novalestic1"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 hover:text-foreground transition-colors"
+              >
+                <Instagram className="w-4 h-4" aria-hidden="true" /> Instagram: @novalestic1
+              </a>
+              <a
+                href="https://facebook.com/share/1CkPLsCYKg/"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 hover:text-foreground transition-colors"
+              >
+                <Facebook className="w-4 h-4" aria-hidden="true" /> Facebook: Novalestic
+              </a>
               <p className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /> {settings.address}
               </p>
@@ -75,9 +91,9 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-3">
             <h2 className="eyebrow font-sans text-muted-foreground mb-5">Before you enquire</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Current prices, product details and availability are confirmed by our team. Delivery
-              across Pakistan, and payment by bank transfer or cash on delivery, are arranged with
-              you before an order is placed.
+              Current prices, product details and availability are confirmed by our team. We
+              deliver across Pakistan, and payment by bank transfer or cash on delivery is
+              arranged with you before an order is placed.
             </p>
           </div>
         </div>
@@ -104,7 +120,10 @@ export const Footer: React.FC = () => {
         </nav>
 
         <div className="mt-14 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Novalestic Jewellers</p>
+          <p>
+            {"© "}
+            {new Date().getFullYear()} Novalestic Jewellers
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"

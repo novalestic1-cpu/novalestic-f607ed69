@@ -309,6 +309,10 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [guestDialogOpen, setGuestDialogOpen] = useState(false);
   const [guestLoaded, setGuestLoaded] = useState(false);
+  // A piece the visitor tried to save before signing in as a guest. It is
+  // saved for them as soon as the guest sign-in completes, so the first
+  // Save is never lost.
+  const [pendingWishlist, setPendingWishlist] = useState<Product | null>(null);
 
   useEffect(() => {
     try {
@@ -358,7 +362,17 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     writeGuestProfile(profile);
     setGuest(profile);
     setGuestDialogOpen(false);
-    showToast(`Welcome, ${profile.name}. Your saved pieces will be remembered.`);
+    if (pendingWishlist) {
+      const product = pendingWishlist;
+      setPendingWishlist(null);
+      setWishlist((prev) =>
+        prev.includes(product.id) ? prev : [...prev, product.id],
+      );
+      trackEvent(product.id, "wishlist");
+      showToast(`Welcome, ${profile.name}. “${product.title}” saved.`);
+    } else {
+      showToast(`Welcome, ${profile.name}. Your saved pieces will be remembered.`);
+    }
   };
   const logoutGuest = () => {
     writeGuestProfile(null);
@@ -366,9 +380,16 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showToast("Signed out of guest profile.");
   };
 
+  // If the guest dialog is dismissed without signing in, drop the pending
+  // save so a later, unrelated sign-in cannot save a stale piece.
+  useEffect(() => {
+    if (!guestDialogOpen && !guest) setPendingWishlist(null);
+  }, [guestDialogOpen, guest]);
+
   const isWishlisted = (productId: string) => wishlist.includes(productId);
   const toggleWishlist = (product: Product) => {
     if (!guest) {
+      setPendingWishlist(product);
       setGuestDialogOpen(true);
       return;
     }
