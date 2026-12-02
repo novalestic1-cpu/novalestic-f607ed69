@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { CatalogView } from "./components/CatalogView";
 import { ProductDetailView } from "./components/ProductDetailView";
 import { CartView } from "./components/CartView";
+import { OrderView } from "./components/OrderView";
 import { ContactView } from "./components/ContactView";
 import { PolicyView } from "./components/PolicyView";
 import { NotificationToast } from "./components/NotificationToast";
@@ -34,6 +35,8 @@ const AppContent: React.FC = () => {
         return <ProductDetailView productId={selectedProductId ?? ""} />;
       case "cart":
         return <CartView />;
+      case "order":
+        return <OrderView />;
       case "saved":
         return <SavedView />;
       case "contact":

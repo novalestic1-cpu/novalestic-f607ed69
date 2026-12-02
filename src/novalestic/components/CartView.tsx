@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useShop } from "../context/ShopContext";
-import { ArrowLeft, Info, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, Info, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
 // Delivery charges confirmed by the owner: Rs. 250 for cash on delivery,
 // Rs. 100 when the customer pays in advance. Delivery takes 4–5 working days.
@@ -19,9 +19,7 @@ export const CartView: React.FC = () => {
     removeFromCart,
     updateCartQuantity,
     navigateTo,
-    settings,
   } = useShop();
-  const WHATSAPP_NUMBER = settings.whatsapp_number;
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const deliveryFee =
@@ -29,30 +27,6 @@ export const CartView: React.FC = () => {
   const orderTotal = cartTotal + deliveryFee;
 
   const hasUnpricedItems = cart.some((item) => item.product.pricePKR <= 0);
-  const whatsappMessage = [
-    "Hello NOVALESTIC JEWELLERS, I would like to enquire about these items:",
-    "",
-    ...cart.map((item, index) =>
-      [
-        `${index + 1}. ${item.product.title}`,
-        `   Option: ${item.selectedMetal}`,
-        ...(item.ringSize ? [`   Ring size: ${item.ringSize}`] : []),
-        `   Quantity: ${item.quantity}`,
-        `   Listed price each: ${formatPrice(item.product.pricePKR)}`,
-      ].join("\n"),
-    ),
-    "",
-    hasUnpricedItems
-      ? "One or more items are enquiry-priced. Please confirm each item's current price."
-      : `Listed merchandise subtotal: ${formatPrice(cartTotal)}`,
-    `Payment method: ${paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid (bank/mobile transfer)"}`,
-    `Delivery charge: ${formatPrice(deliveryFee)}`,
-    hasUnpricedItems
-      ? "Total (items + delivery): to be confirmed"
-      : `Total (items + delivery): ${formatPrice(orderTotal)}`,
-    "Delivery takes 4-5 working days. Please confirm availability, final pricing and delivery timing. This is an enquiry, not a confirmed order.",
-  ].join("\n");
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <main className="w-full bg-background min-h-screen pt-32 pb-24">
@@ -271,25 +245,20 @@ export const CartView: React.FC = () => {
                 Final availability and delivery timing are confirmed with our team on WhatsApp
                 before an order is accepted.
               </p>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-describedby="checkout-note"
-                className="w-full rounded-full bg-emerald hover:bg-emerald-hover text-emerald-foreground py-4 text-sm font-medium transition-colors flex items-center justify-center gap-2"
+              <button
+                type="button"
+                onClick={() => navigateTo("order")}
+                className="w-full rounded-full bg-primary text-primary-foreground py-4 text-sm font-medium hover:opacity-90 transition-opacity"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                Send enquiry on WhatsApp
-              </a>
-              <p
-                id="checkout-note"
-                className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"
-              >
+                Place Order
+              </button>
+              <p className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
                 <Info className="w-4 h-4 shrink-0 text-champagne mt-0.5" aria-hidden="true" />
                 <span>
-                  This sends your selection to our team for confirmation. It does not place an order
-                  or take payment. Final prices, delivery arrangements and payment options are
-                  confirmed before an order is accepted.
+                  Placing an order saves it in our system — no payment is taken online. Our team
+                  confirms it with you on WhatsApp or by phone shortly after. Final prices,
+                  delivery arrangements and payment options are confirmed before an order is
+                  accepted.
                 </span>
               </p>
             </aside>

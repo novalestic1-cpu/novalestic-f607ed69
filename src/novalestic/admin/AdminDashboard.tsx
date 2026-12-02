@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ImagePlus, Pencil, Plus, Trash2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { AnalyticsPanel } from "./AnalyticsPanel";
+import { OrdersManager } from "./OrdersManager";
 import { DEFAULT_SETTINGS, type ProductRow, type SiteSettings } from "../data/publishedProducts";
 
 const CATEGORIES = [
@@ -44,7 +45,24 @@ const emptyDraft = (): Draft => ({
 });
 
 export function AdminDashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
-  const [tab, setTab] = useState<"products" | "analytics" | "settings">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "analytics" | "settings">("products");
+  const [newOrders, setNewOrders] = useState(0);
+
+  // Badge count for unconfirmed orders. Fails silently (count stays 0) if the
+  // orders table has not been created yet.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { count } = await supabase
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "new");
+      if (active) setNewOrders(count ?? 0);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [tab]);
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
@@ -61,21 +79,43 @@ export function AdminDashboard({ email, onSignOut }: { email: string; onSignOut:
           </div>
         </div>
         <nav className="max-w-5xl mx-auto px-4 flex gap-6">
-          {(["products", "analytics", "settings"] as const).map((t) => (
+          {(["products", "orders", "analytics", "settings"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`py-3 text-sm border-b-2 transition-colors ${
+              className={`py-3 text-sm border-b-2 transition-colors flex items-center ${
                 tab === t ? "border-primary text-foreground font-medium" : "border-transparent text-muted-foreground"
               }`}
             >
-              {t === "products" ? "Products" : t === "analytics" ? "Analytics" : "Shop details"}
+              {t === "products"
+                ? "Products"
+                : t === "orders"
+                  ? "Orders"
+                  : t === "analytics"
+                    ? "Analytics"
+                    : "Shop details"}
+              {t === "orders" && newOrders > 0 && (
+                <span
+                  aria-label={`${newOrders} new orders`}
+                  className="ml-1.5 inline-flex min-w-5 h-5 px-1 rounded-full bg-emerald text-emerald-foreground text-[10px] font-semibold items-center justify-center"
+                >
+                  {newOrders}
+                </span>
+              )}
             </button>
           ))}
         </nav>
       </header>
       <main className="max-w-5xl mx-auto px-4 py-8">
-        {tab === "products" ? <ProductsManager /> : tab === "analytics" ? <AnalyticsPanel /> : <SettingsManager />}
+        {tab === "products" ? (
+          <ProductsManager />
+        ) : tab === "orders" ? (
+          <OrdersManager />
+        ) : tab === "analytics" ? (
+          <AnalyticsPanel />
+        ) : (
+          <SettingsManager />
+        )}
       </main>
     </div>
   );

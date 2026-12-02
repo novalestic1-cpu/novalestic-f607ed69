@@ -44,6 +44,57 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          customer_name: string
+          delivery_fee: number
+          delivery_method: string
+          id: string
+          items: Json
+          notes: string | null
+          order_number: string
+          phone: string
+          status: string
+          subtotal: number
+          total: number | null
+        }
+        Insert: {
+          address: string
+          city: string
+          created_at?: string
+          customer_name: string
+          delivery_fee?: number
+          delivery_method: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          order_number?: string
+          phone: string
+          status?: string
+          subtotal?: number
+          total?: number | null
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          customer_name?: string
+          delivery_fee?: number
+          delivery_method?: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          order_number?: string
+          phone?: string
+          status?: string
+          subtotal?: number
+          total?: number | null
+        }
+        Relationships: []
+      }
       product_events: {
         Row: {
           created_at: string

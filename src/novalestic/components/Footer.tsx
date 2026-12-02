@@ -12,6 +12,7 @@ export const Footer: React.FC = () => {
     { label: "Earrings", view: "earrings" },
     { label: "Necklaces", view: "necklaces" },
     { label: "Bangles & Bracelets", view: "bangles-bracelets" },
+    { label: "Order", view: "order" },
     { label: "Contact Us", view: "contact" },
   ];
 
